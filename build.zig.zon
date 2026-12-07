@@ -1,6 +1,6 @@
 .{
     .name = .ser_broadcast,
-    .version = "0.1.0",
+    .version = "0.3.0",
     .fingerprint = 0x2b12137c088990f5,
     .minimum_zig_version = "0.16.0",
     .dependencies = .{
@@ -13,8 +13,8 @@
             .hash = "clap-0.12.0-oBajB7foAQDqlSwaSG5g0yq7xGbQARUsBk5T64gAOqP5",
         },
         .httpz = .{
-            .url = "git+https://github.com/karlseguin/http.zig?ref=master#9b14af98fde5e98abb9a8376fe02b42003e835bf",
-            .hash = "httpz-0.0.0-PNVzrMgTCQDhzfBLRRebTx9LU056Ph2erdN9-42rFbhj",
+            .url = "git+https://github.com/karlseguin/http.zig?ref=zig-0.16.0#4fb2e7bdf53381b27cfcaea826980da55182e392",
+            .hash = "httpz-0.0.0-PNVzrLUUCQC593_zWsLt4OlrFQ-I054K1hi3wQOhJI3Y",
         },
     },
     .paths = .{
@@ -22,7 +22,7 @@
         "build.zig.zon",
         "src",
         // For example...
-        //"LICENSE",
-        //"README.md",
+        "LICENSE",
+        "README.md",
     },
 }

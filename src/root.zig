@@ -15,7 +15,7 @@ fn listen_serial_webserver(io: std.Io, reader: *std.Io.Reader, line_buffer: []we
         if (web.packet.DataPacket.from_slice_legacy(line)) |pkt| {
             line_buffer[counter % line_buffer.len] = pkt;
             var writer: std.Io.Writer = .fixed(serverctx.webpage_buffer);
-            const new_size = try web.format_web_page_writer(&writer, line_buffer);
+            const new_size = try web.format_web_page_writer(&writer, line_buffer[0..@min(counter, line_buffer.len)]);
             serverctx.page_length = new_size;
             counter +%= 1;
         } else |err| {
@@ -66,13 +66,15 @@ pub fn filewriter_server(io: std.Io, gpa: std.mem.Allocator, reader: *std.Io.Rea
 
 /// Initializes and runs the web server and serial reader & formatter.
 /// Allocates resources ONCE, and shares data across separate threads.
-pub fn server_start(io: std.Io, gpa: std.mem.Allocator, reader: *std.Io.Reader, port: u16, page_bufsize: usize, line_cap: usize) !void {
+pub fn server_start(io: std.Io, gpa: std.mem.Allocator, reader: *std.Io.Reader, port: u16, page_bufsize: u32, line_cap: u32) !void {
     // Holds incoming packets.
     const line_buffer = try gpa.alloc(web.PACKET_TYPE, line_cap);
     defer gpa.free(line_buffer);
     // For our generated page.
     const page_buffer = try gpa.alloc(u8, page_bufsize);
     defer gpa.free(page_buffer);
+
+    // const initial_timestamp = std.Io.Timestamp.now(io, .real).toMilliseconds();
 
     // prerender webpage so there is not an empty page.
     var writer: std.Io.Writer = .fixed(page_buffer);

@@ -113,11 +113,11 @@ pub fn filewriter_entry(io: std.Io, gpa: std.mem.Allocator, iter: *std.process.A
         .out_path = clap.parsers.string,
     };
     const params = comptime clap.parseParamsComptime(
-        \\-h, --help             Display this help and exit.
-        \\-b, --baudrate <u32>   The baudrate to listen at. Defaults to 9600.
-        \\-p, --port <u16>       The port to start the webserver on. Defaults to 4382.
-        \\<method>               What to read the data from available method: (ttyusb, file)
-        \\<target_path>          Filename, Device path to connect to.
+        \\-h, --help                     Display this help and exit.
+        \\-b, --baudrate <u32>           The baudrate to listen at. Defaults to 9600.
+        \\-p, --port <u16>               The port to start the webserver on. Defaults to 4382.
+        \\<method>                       What to read the data from available method: (ttyusb, file, stdin)
+        \\<target_path>                  Filename, Device path to connect to.
     );
 
     // Here we pass the partially parsed argument iterator.
@@ -194,11 +194,13 @@ pub fn server_entry(io: std.Io, gpa: std.mem.Allocator, iter: *std.process.Args.
         .target_path = clap.parsers.string,
     };
     const params = comptime clap.parseParamsComptime(
-        \\-h, --help             Display this help and exit.
-        \\-b, --baudrate <u32>   The baudrate to listen at. Defaults to 9600.
-        \\-p, --port <u16>       The port to start the webserver on. Defaults to 4382.
-        \\<method>               What to read the data from available method: (ttyusb, file)
-        \\<target_path>          Filename, Device path to connect to.
+        \\-h, --help                     Display this help and exit.
+        \\-b, --baudrate <u32>           The baudrate to listen at. Defaults to 9600.
+        \\-p, --port <u16>               The port to start the webserver on. Defaults to 4382.
+        \\-l, --line_cap <u32>           The Maximum amout of lines to store. Default 100.
+        \\-m, --page_buffer_size <u32>   The Amount of memory used to house the generated webpage (Default 5000)
+        \\<method>                       What to read the data from available method: (ttyusb, file, stdin)
+        \\<target_path>                  Filename, Device path to connect to.
         \\
     );
 
@@ -214,8 +216,8 @@ pub fn server_entry(io: std.Io, gpa: std.mem.Allocator, iter: *std.process.Args.
     var read_buffer: [128]u8 = undefined;
     // The port set by arguments, or the default one.
     const decided_port = results.args.port orelse DEFAULT_PORT;
-    const line_size: usize = 100;
-    const buffer_size: usize = 5000;
+    const line_size: u32 = results.args.line_cap orelse 100;
+    const buffer_size: u32 = results.args.page_buffer_size orelse 5000;
 
     const source_command = results.positionals[0] orelse unreachable;
     switch (source_command) {

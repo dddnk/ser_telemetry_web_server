@@ -10,7 +10,7 @@ fn range_finder(comptime T: type, slice: []const T, tokens: [2]T, offset: usize)
 /// Datapacket type. Lines are read and parsed into this datatype.
 pub const DataPacket = struct {
     temperature: f32,
-    seconds: ?u32,
+    order: ?u32,
 
     const Self = @This();
 
@@ -23,14 +23,14 @@ pub const DataPacket = struct {
 
         if (input_slice.len < field_1[1]) return PacketParseError.InputTooSmall;
         const temp = try std.fmt.parseFloat(@FieldType(Self, "temperature"), input_slice[field_1[0]..field_1[1]]);
-        return Self{ .temperature = temp, .seconds = null };
+        return Self{ .temperature = temp, .order = null };
     }
 
     pub fn from_slice(input_slice: []const u8) (std.fmt.ParseIntError || PacketParseError)!Self {
         if (input_slice.len < 3) return PacketParseError.InputTooSmall;
         const raw = try std.fmt.parseInt(u32, input_slice[2..], 16);
         const temp = @as(@FieldType(Self, "temperature"), @floatFromInt(raw)) * 0.000_01;
-        return Self{ .temperature = temp, .seconds = null };
+        return Self{ .temperature = temp, .order = null };
     }
 };
 
