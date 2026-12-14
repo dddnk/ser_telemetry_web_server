@@ -19,7 +19,7 @@ pub fn build(b: *std.Build) void {
     });
 
     // Modules
-    const mod = b.addModule("ser_broadcast", .{ .root_source_file = b.path("src/root.zig"), .target = target, .strip = optimize != .Debug, .imports = &.{
+    const mod = b.addModule("ser_broadcast", .{ .root_source_file = b.path("src/root.zig"), .target = target, .strip = optimize != .debug, .imports = &.{
         .{ .name = "httpz", .module = httpz.module("httpz") },
     } });
 
@@ -29,7 +29,7 @@ pub fn build(b: *std.Build) void {
             .root_source_file = b.path("src/main.zig"),
             .target = target,
             .optimize = optimize,
-            .strip = optimize != .Debug,
+            .strip = optimize != .debug,
             .imports = &.{
                 .{ .name = "ser_broadcast", .module = mod },
                 .{ .name = "serial", .module = serialz.module("serial") },
@@ -46,9 +46,7 @@ pub fn build(b: *std.Build) void {
 
     run_cmd.step.dependOn(b.getInstallStep());
 
-    if (b.args) |args| {
-        run_cmd.addArgs(args);
-    }
+    run_cmd.addPassthruArgs();
 
     const mod_tests = b.addTest(.{
         .root_module = mod,

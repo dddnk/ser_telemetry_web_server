@@ -118,7 +118,7 @@ test "webgraph procedure && dummy write" {
     const count: usize = 100_000;
     var pkt_list: [count]PACKET_TYPE = undefined;
     for (0..count) |idx| {
-        pkt_list[idx] = PACKET_TYPE{ .seconds = null, .temperature = remap(f32, .{ 0, @floatFromInt(count) }, .{ -15.0, 100.0 }, @floatFromInt(idx)) };
+        pkt_list[idx] = PACKET_TYPE{ .order = null, .temperature = remap(f32, .{ 0, @floatFromInt(count) }, .{ -15.0, 100.0 }, @floatFromInt(idx)) };
     }
 
     var dummywriter: std.Io.Writer.Discarding = .init(points.items[0..dummy_buffer_size]);
