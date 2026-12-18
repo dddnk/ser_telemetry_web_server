@@ -3,6 +3,7 @@ const std = @import("std");
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
+    const strip = b.option(bool, "strip", "Will the executable be stripped? (Off in debug, On in release) by default.") orelse (optimize != .debug);
 
     // Dependencies
     const serialz = b.dependency("serial", .{
@@ -19,7 +20,7 @@ pub fn build(b: *std.Build) void {
     });
 
     // Modules
-    const mod = b.addModule("ser_broadcast", .{ .root_source_file = b.path("src/root.zig"), .target = target, .strip = optimize != .debug, .imports = &.{
+    const mod = b.addModule("ser_broadcast", .{ .root_source_file = b.path("src/root.zig"), .target = target, .strip = strip, .imports = &.{
         .{ .name = "httpz", .module = httpz.module("httpz") },
     } });
 
@@ -29,7 +30,7 @@ pub fn build(b: *std.Build) void {
             .root_source_file = b.path("src/main.zig"),
             .target = target,
             .optimize = optimize,
-            .strip = optimize != .debug,
+            .strip = strip,
             .imports = &.{
                 .{ .name = "ser_broadcast", .module = mod },
                 .{ .name = "serial", .module = serialz.module("serial") },

@@ -107,6 +107,24 @@ pub inline fn remap(comptime T: type, prev_range: [2]T, neo_range: [2]T, value: 
     return ((neo_range[1] - neo_range[0]) * ((value - prev_range[0]) / (prev_range[1] - prev_range[0]))) + neo_range[0];
 }
 
+fn format_webgraph_fuzz(_: void, smith: *std.testing.Smith) !void {
+    const gpa = std.testing.allocator;
+    const count: usize = 100;
+    var pkt_list: [count]PACKET_TYPE = undefined;
+    for (0..count) |idx| {
+        pkt_list[idx] = PACKET_TYPE{ .order = null, .temperature = smith.value(@FieldType(PACKET_TYPE, "temperature")) };
+    }
+    const mem = try gpa.alloc(u8, 12000);
+    defer gpa.free(mem);
+
+    var writer: std.Io.Writer = .fixed(mem);
+    _ = try format_web_page_writer(&writer, &pkt_list);
+}
+
+test "format_webgraph_fuzz" {
+    try std.testing.fuzz({}, format_webgraph_fuzz, .{});
+}
+
 test "webgraph procedure && dummy write" {
     const alloc = std.testing.allocator;
     const dummy_buffer_size: usize = 64;

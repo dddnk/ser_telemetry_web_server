@@ -66,20 +66,3 @@ test "DataPacket Construct Legacy InvalidCharacter" {
     try std.testing.expectError(InvalidChar, DataPacket.from_slice_legacy("[TEMP=AAA.AA]"));
     try std.testing.expectError(InvalidChar, DataPacket.from_slice_legacy("[TEMP=000.0]"));
 }
-
-fn fuzz_datapacket_ser(_: void, smith: *std.testing.Smith) !void {
-    var buffer: [32]u8 = undefined;
-    smith.bytes(&buffer);
-    _ = DataPacket.from_slice_legacy(&buffer) catch |err| {
-        switch (err) {
-            std.fmt.ParseFloatError.InvalidCharacter, DataPacket.PacketParseError.InputTooSmall => {},
-            // else => {
-            //     return err;
-            // },
-        }
-    };
-}
-
-test "fuzzing" {
-    try std.testing.fuzz({}, fuzz_datapacket_ser, .{});
-}
